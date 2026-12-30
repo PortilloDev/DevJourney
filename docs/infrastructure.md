@@ -74,13 +74,14 @@ Imagen construida con `Dockerfile` (multi-stage):
 2. **`vendor`** (composer:2) → instala dependencias PHP sin dev.
 3. **`app`** (php:8.4-fpm) → añade nginx + supervisor + extensiones.
 
-Dentro corren **4 procesos bajo supervisor** (`docker-fpm-setup/supervisord.conf`):
+Dentro corren **5 procesos bajo supervisor** (`docker-fpm-setup/supervisord.conf`):
 
 | Programa | Comando | Propósito |
 |---|---|---|
 | `php-fpm` | `php-fpm -F` | Ejecuta PHP por socket unix (`/run/php/php-fpm.sock`). |
 | `nginx` | `nginx -g "daemon off;"` | Sirve estáticos y proxya PHP (puerto `8000`). |
 | `horizon` | `php artisan horizon` | Maestro de colas: provisiona los workers Redis. |
+| `pulse-check` | `php artisan pulse:check` | Daemon de métricas de servidor para Pulse. No termina: nunca va en el scheduler. |
 | `scheduler` | `php artisan schedule:work` | Ejecuta `schedule:run` cada minuto. |
 
 Extensiones PHP: `pdo_mysql mbstring exif pcntl bcmath gd zip opcache intl redis`;
@@ -236,7 +237,7 @@ Claves agrupadas por dominio:
 - **Laravel Pulse** en `/pulse`: requests lentas, queries, excepciones, cache, colas.
 - Ambos **gateados por la allowlist de admin** (`FILAMENT_ADMIN_EMAIL`); en local
   quedan abiertos.
-- Scheduler: `horizon:snapshot` cada 5 min y `pulse:check` cada minuto.
+- Scheduler: `horizon:snapshot` cada 5 min. `pulse:check` corre como daemon bajo supervisor.
 
 ### 7.3 Stack de métricas y logs (Grafana, implementado — pendiente de deploy)
 
@@ -273,7 +274,6 @@ ai:prune-conversations  → diario
 logs:prune --export     → diario
 analytics:prune         → diario
 horizon:snapshot        → cada 5 min
-pulse:check             → cada minuto
 ```
 
 ---
