@@ -191,6 +191,10 @@ con el secret `prometheus_scrape_password`. Configuración en `docker/observabil
   referencia como **red externa** (`networks.default.external` en
   `docker-compose.observability.yml`) para llegar a mysql/redis y que Traefik
   enrute a Grafana.
+- `traefik` está además en la **red externa** `proxy`, por la que llega a Coach
+  (`coachruning.click`), otro proyecto Compose del mismo VPS. Coach no entra en
+  la red `devjourney`. Debe existir antes de levantar el stack:
+  `docker network create --subnet 172.30.20.0/24 proxy`.
 - `APP_URL` y `ASSET_URL` deben ser el **origen público** (`https://…`); Laravel
   fuerza el root URL y valida las URLs firmadas contra él.
 - `TRUSTED_PROXIES` lista los proxies reales en producción (`*` solo en local).
@@ -349,3 +353,4 @@ changelog (§11).
 | 2026-10-23 | Añadido `ext-pcntl` al stage `vendor` del `Dockerfile` (lo exige `laravel/horizon`; el build fallaba en `composer install`). |
 | 2026-10-23 | Añadido stack de observabilidad: `docker-compose.observability.yml` (Prometheus, Grafana, Loki, Promtail, node-exporter, cAdvisor, redis/mysql exporters) + red fija `devjourney`. |
 | 2026-10-23 | Fase 3: métricas de la app en `/prometheus` (`spatie/laravel-prometheus`, basic-auth), Redis Insight con basicauth y alertas aprovisionadas en Grafana. |
+| 2026-12-30 | `traefik` se conecta a la red externa `proxy` para enrutar también Coach (`coachruning.click`). |
